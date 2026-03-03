@@ -295,6 +295,72 @@ button:disabled {
   padding-left: 0.8rem;
 }
 
+.photo-result-card {
+  gap: 1rem;
+}
+
+.photo-score-hero {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: minmax(140px, 180px) minmax(0, 1fr);
+  align-items: center;
+}
+
+.photo-score-hero p,
+.commentary-card p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.photo-score-badge,
+.insight-card {
+  border: 1px solid rgba(27, 26, 23, 0.08);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.7);
+  padding: 1rem;
+}
+
+.photo-score-badge {
+  text-align: center;
+  background: linear-gradient(145deg, rgba(13, 111, 99, 0.1), rgba(242, 120, 50, 0.12));
+}
+
+.photo-score-badge span {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.photo-score-badge strong {
+  display: block;
+  font-size: 3rem;
+  line-height: 1;
+  font-family: "Avenir Next Condensed", "Arial Narrow", Arial, sans-serif;
+}
+
+.photo-score-grid .score-card {
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.photo-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.success-card {
+  background: rgba(13, 111, 99, 0.08);
+}
+
+.warning-card {
+  background: rgba(242, 120, 50, 0.08);
+}
+
+.commentary-card {
+  background: rgba(27, 26, 23, 0.04);
+}
+
 .error-text {
   margin: 1rem 0 0;
   color: #a53019;
@@ -308,5 +374,10 @@ button:disabled {
 
   .hero h1 {
     max-width: none;
+  }
+
+  .photo-score-hero,
+  .photo-columns {
+    grid-template-columns: 1fr;
   }
 }

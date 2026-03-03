@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AWS AI Services Demo",
+  title: "Cloud AI Demo App",
   description:
-    "A Next.js starter showcasing Amazon Rekognition, Textract, and Comprehend."
+    "A Next.js starter showcasing AWS AI services plus Azure Foundry-hosted OpenAI vision analysis."
 };
 
 export default function RootLayout({

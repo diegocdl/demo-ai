@@ -1,3 +1,4 @@
+import { AiPhotoCoachDemo } from "@/components/ai-photo-coach-demo";
 import { ComprehendDemo } from "@/components/comprehend-demo";
 import { RekognitionDemo } from "@/components/rekognition-demo";
 import { ServiceShell } from "@/components/service-shell";
@@ -15,6 +16,10 @@ const services = [
   {
     name: "Amazon Comprehend",
     detail: "Text insights for sentiment, phrases, language, and entity extraction."
+  },
+  {
+    name: "AI Photo Coach",
+    detail: "Azure Foundry OpenAI vision analysis with private AWS S3 storage."
   }
 ];
 
@@ -23,12 +28,12 @@ export default function Home() {
     <main className="page-shell">
       <section className="hero">
         <div className="hero-copy">
-          <p className="eyebrow">Next.js + AWS managed AI</p>
-          <h1>Demo real AWS AI services from a single Next app.</h1>
+          <p className="eyebrow">Next.js + managed AI + multimodal APIs</p>
+          <h1>Demo real cloud AI workflows from a single Next app.</h1>
           <p className="hero-text">
             This starter keeps credentials on the server, gives each service a
-            focused input flow, and is structured so you can add Bedrock,
-            Translate, Polly, or custom pipelines next.
+            focused input flow, and now includes a multimodal photo critique
+            experience backed by Azure Foundry plus private AWS object storage.
           </p>
         </div>
 
@@ -68,6 +73,14 @@ export default function Home() {
           description="Paste customer feedback or a support note to see sentiment scores and key phrases. This gives you a good text-first demo without needing files or storage."
         >
           <ComprehendDemo />
+        </ServiceShell>
+
+        <ServiceShell
+          eyebrow="Multimodal"
+          title="AI photo coaching"
+          description="Upload a photo and get a structured critique of composition, lighting, focus, and storytelling. The analysis runs through Azure Foundry-hosted OpenAI models and stores the original image plus result JSON in a private S3 bucket."
+        >
+          <AiPhotoCoachDemo />
         </ServiceShell>
       </section>
     </main>

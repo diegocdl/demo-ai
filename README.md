@@ -1,137 +1,236 @@
-# AWS AI Services Demo
+# Cloud AI Demo App
 
-A small Next.js starter for demonstrating AWS managed AI services with clean server-side integrations.
+A Next.js demo app that combines:
 
-## Included demos
+- `Amazon Rekognition` for image labels
+- `Amazon Textract` for document OCR
+- `Amazon Comprehend` for sentiment and key phrases
+- `AI Photo Coach`, powered by OpenAI models hosted in Azure Foundry, with uploads and critique results stored in private AWS S3
 
-- `Amazon Rekognition`: upload an image and detect labels
-- `Amazon Textract`: upload a document and extract line text
-- `Amazon Comprehend`: paste text and analyze sentiment plus key phrases
+## What changed
 
-## Tech choices
+The app now includes:
 
-- Next.js App Router
-- React 19
-- AWS SDK v3 clients
-- Route Handlers for server-side AWS calls
+- a fourth homepage panel for photo analysis
+- Azure Foundry OpenAI-compatible inference through the Vercel AI SDK
+- private AWS S3 storage for uploaded photos and `result.json` critique payloads
+- a Terraform project that provisions the S3 bucket, IAM user, IAM policy, and access key used by the app
 
-## Getting started
+## Prerequisites
 
-1. Switch to Node 20 with `nvm`:
+- `Node 20`
+- `npm`
+- `Terraform 1.6+`
+- an AWS account with permissions to create:
+  - S3 buckets
+  - IAM users
+  - IAM inline policies
+  - IAM access keys
+- an Azure Foundry / Azure OpenAI-compatible deployment with:
+  - a base URL
+  - an API key
+  - a deployment name for an image-capable model
+
+## Local setup
+
+### 1. Switch to Node 20
+
+This repo includes an `.nvmrc`.
 
 ```bash
 nvm install 20
-nvm use 20
-```
-
-This repo includes an `.nvmrc`, so you can also run:
-
-```bash
 nvm use
+node -v
 ```
 
-2. Install dependencies:
+### 2. Install dependencies
 
 ```bash
 npm install
 ```
 
-3. Create `.env.local` from `.env.example` and set AWS credentials using your preferred method:
+### 3. Provision AWS resources with Terraform
+
+The Terraform project lives in `infra/terraform`.
+
+```bash
+cd infra/terraform
+terraform init
+terraform plan
+terraform apply
+```
+
+Terraform creates:
+
+- one private S3 bucket
+- one IAM user for the app
+- one IAM access key
+- one IAM inline policy with:
+  - S3 access to the new bucket
+  - `rekognition:DetectLabels`
+  - `textract:DetectDocumentText`
+  - `comprehend:DetectSentiment`
+  - `comprehend:DetectKeyPhrases`
+
+That means the Terraform-created AWS user powers both:
+
+- the existing AWS AI demos
+- the new S3-backed `AI Photo Coach`
+
+### 4. Read the Terraform outputs
+
+From `infra/terraform`:
+
+```bash
+terraform output
+terraform output -raw aws_region
+terraform output -raw s3_bucket_name
+terraform output -raw app_access_key_id
+terraform output -raw app_secret_access_key
+```
+
+### 5. Create `.env.local`
+
+From the repo root:
+
+```bash
+cp .env.example .env.local
+```
+
+Fill it with:
 
 ```bash
 AWS_REGION=us-east-1
-AWS_ACCESS_KEY_ID=your-access-key-id
-AWS_SECRET_ACCESS_KEY=your-secret-access-key
+AWS_ACCESS_KEY_ID=your-terraform-access-key-id
+AWS_SECRET_ACCESS_KEY=your-terraform-secret-access-key
+S3_BUCKET_NAME=your-terraform-bucket-name
+AZURE_OPENAI_BASE_URL=https://your-resource.openai.azure.com/openai/v1
+AZURE_OPENAI_API_KEY=your-azure-openai-api-key
+AZURE_OPENAI_MODEL=your-azure-deployment-name
+AZURE_OPENAI_API_VERSION=
 ```
 
-You can also rely on the shared AWS profile chain if your local machine is already configured with `aws configure`.
-
-4. Start the dev server:
+### 6. Start the app
 
 ```bash
 npm run dev
 ```
 
-5. Open `http://localhost:3000`
+Open `http://localhost:3000`.
 
-## Create an IAM user with the AWS CLI
+## Azure Foundry configuration
 
-These commands are for the AWS account administrator creating a dedicated IAM user for this demo. Run them from an existing AWS CLI profile that already has permission to manage IAM users and policies.
+The `AI Photo Coach` route uses OpenAI models hosted in Azure Foundry through an OpenAI-compatible endpoint.
 
-1. Export the values you want to use:
+Required variables:
 
-```bash
-export AWS_PROFILE=your-admin-profile
-export AWS_REGION=us-east-1
-export DEMO_USER=demo-aws-ai-local
-```
+- `AZURE_OPENAI_BASE_URL`
+- `AZURE_OPENAI_API_KEY`
+- `AZURE_OPENAI_MODEL`
 
-2. Create the IAM user:
+Optional:
 
-```bash
-aws iam create-user \
-  --user-name "$DEMO_USER"
-```
+- `AZURE_OPENAI_API_VERSION`
 
-3. Create a policy file with the minimum permissions required by this app:
+Expected values:
 
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Sid": "AwsAiDemo",
-      "Effect": "Allow",
-      "Action": [
-        "rekognition:DetectLabels",
-        "textract:DetectDocumentText",
-        "comprehend:DetectSentiment",
-        "comprehend:DetectKeyPhrases"
-      ],
-      "Resource": "*"
-    }
-  ]
-}
-```
+- `AZURE_OPENAI_BASE_URL`
+  Example: `https://your-resource.openai.azure.com/openai/v1`
+- `AZURE_OPENAI_MODEL`
+  This should be your deployment name, not a generic marketing model label
 
-Save that JSON as `aws-ai-demo-policy.json`, then attach it to the user as an inline policy:
+The app sends image bytes to the Next.js server first, then the server sends them to Azure for inference.
 
-```bash
-aws iam put-user-policy \
-  --user-name "$DEMO_USER" \
-  --policy-name AwsAiDemoPolicy \
-  --policy-document file://aws-ai-demo-policy.json
-```
+## AWS usage in this app
 
-4. Create an access key for the user:
+AWS is now used in two ways:
 
-```bash
-aws iam create-access-key \
-  --user-name "$DEMO_USER"
-```
+### Existing demos
 
-The command returns an `AccessKeyId` and `SecretAccessKey`. Save the secret immediately. AWS only returns it once.
+- Rekognition
+- Textract
+- Comprehend
 
-5. Configure a local AWS CLI profile for this project:
+### New photo coach storage
 
-```bash
-aws configure set aws_access_key_id YOUR_ACCESS_KEY_ID --profile demo-aws-ai
-aws configure set aws_secret_access_key YOUR_SECRET_ACCESS_KEY --profile demo-aws-ai
-aws configure set region us-east-1 --profile demo-aws-ai
-```
+Each successful photo analysis stores:
 
-6. Run the app with that profile:
+- the original photo in S3
+- the critique JSON as `analyses/{analysisId}/result.json`
+
+The bucket is private. Storage is not shown in the UI yet.
+
+## Terraform details
+
+Terraform files are in `infra/terraform`.
+
+Main resources:
+
+- `aws_s3_bucket`
+- `aws_s3_bucket_versioning`
+- `aws_s3_bucket_server_side_encryption_configuration`
+- `aws_s3_bucket_public_access_block`
+- `aws_s3_bucket_ownership_controls`
+- `aws_iam_user`
+- `aws_iam_user_policy`
+- `aws_iam_access_key`
+
+### Validate the Terraform project
 
 ```bash
-AWS_PROFILE=demo-aws-ai npm run dev
+terraform -chdir=infra/terraform validate
 ```
 
-If you prefer `.env.local` instead of `AWS_PROFILE`, you can set `AWS_REGION`, `AWS_ACCESS_KEY_ID`, and `AWS_SECRET_ACCESS_KEY` there instead.
+### Destroy the demo resources
+
+```bash
+terraform -chdir=infra/terraform destroy
+```
+
+## Security note
+
+This demo intentionally creates an IAM access key with Terraform.
+
+That means:
+
+- the secret access key is stored in Terraform state
+- the Terraform state file must be treated as sensitive
+
+This is acceptable for a local demo, but not the right pattern for production.
+
+## Running the demos
+
+### Rekognition
+
+Upload an image and the app returns the strongest detected labels.
+
+### Textract
+
+Upload a document image or PDF and the app returns extracted line text.
+
+### Comprehend
+
+Paste text and the app returns sentiment plus key phrases.
+
+### AI Photo Coach
+
+Upload a JPG, PNG, or WebP image up to `5 MB`.
+
+The app:
+
+- analyzes composition, lighting, focus, and storytelling
+- returns a scorecard and commentary
+- stores the original image and critique JSON in S3
+
+## Costs and privacy
+
+- Azure Foundry inference may incur usage charges
+- AWS S3 storage and requests may incur charges
+- uploaded images are stored in a private S3 bucket
+- critique payloads are stored in S3 as JSON
 
 ## Notes
 
-- This starter sends uploaded files from the browser to a Next.js route handler, then to AWS. That is fine for a demo but not for large files.
-- For production Textract flows, use S3 and asynchronous jobs such as `StartDocumentTextDetection`.
-- If you want to add more services next, good candidates are `Bedrock`, `Translate`, `Polly`, or `Transcribe`.
-- The AWS identity you use needs permissions for `rekognition:DetectLabels`, `textract:DetectDocumentText`, `comprehend:DetectSentiment`, and `comprehend:DetectKeyPhrases`.
-- AWS recommends temporary credentials where possible. An IAM user with access keys is acceptable for a short-lived local demo, but not the best long-term setup.
+- credentials stay server-side
+- this repo currently targets Node 20
+- the current storage layout is a good base for adding visible history later
