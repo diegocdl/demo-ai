@@ -24,6 +24,7 @@ const services = [
 ];
 
 export default function Home() {
+  console.log("Rendering homepage.");
   return (
     <main className="page-shell">
       <section className="hero">

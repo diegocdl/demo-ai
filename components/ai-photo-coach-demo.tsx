@@ -13,6 +13,7 @@ export function AiPhotoCoachDemo() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    console.log("Submitting photo for analysis.");
     const formData = new FormData(event.currentTarget);
     const file = formData.get("image");
 

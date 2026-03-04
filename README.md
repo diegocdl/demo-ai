@@ -222,10 +222,38 @@ The app:
 - returns a scorecard and commentary
 - stores the original image and critique JSON in S3
 
-## Costs and privacy
+## Costs and pricing model
 
-- Azure Foundry inference may incur usage charges
-- AWS S3 storage and requests may incur charges
+This setup does **not** provision always-on compute resources (no EC2, ECS, EKS, RDS, or Lambda in this repo).
+
+That means there is no "server running cost" added by this Terraform project itself. Pricing is mainly **usage-based**:
+
+- Azure Foundry OpenAI inference: charged by model/token usage
+- AWS AI APIs:
+  - Rekognition: charged per API image request
+  - Textract: charged per processed page
+  - Comprehend: charged per text units processed
+- AWS S3:
+  - charged for stored GB-months
+  - charged for requests (PUT/GET/LIST, etc.)
+  - transfer charges may apply depending on traffic patterns
+
+Notes:
+
+- If you do not use the app, API costs stay near zero.
+- If you keep uploaded files in S3, you still pay storage for retained objects.
+- IAM users/access keys do not by themselves create meaningful runtime cost.
+
+Official pricing pages:
+
+- Azure OpenAI pricing: https://azure.microsoft.com/pricing/details/cognitive-services/openai-service/
+- AWS Rekognition pricing: https://aws.amazon.com/rekognition/pricing/
+- AWS Textract pricing: https://aws.amazon.com/textract/pricing/
+- AWS Comprehend pricing: https://aws.amazon.com/comprehend/pricing/
+- AWS S3 pricing: https://aws.amazon.com/s3/pricing/
+
+## Privacy
+
 - uploaded images are stored in a private S3 bucket
 - critique payloads are stored in S3 as JSON
 

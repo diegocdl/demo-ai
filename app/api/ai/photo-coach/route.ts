@@ -7,6 +7,7 @@ import { persistPhotoCoachAnalysis } from "@/lib/storage";
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
+  console.log("Received photo for analysis.");
   try {
     const { image } = (await request.json()) as { image?: string };
 
@@ -33,6 +34,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(critique);
   } catch (error) {
+    console.error("Error analyzing photo:", error);
     const message =
       error instanceof Error ? error.message : "Photo analysis failed. Please try again.";
     const status =
